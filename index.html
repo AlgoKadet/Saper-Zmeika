@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Новогодний Сапёр</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .background-default {
+            background: linear-gradient(135deg, #0a0a2a, #1a1a4a);
+        }
+
+        .background-static-1 {
+            background: linear-gradient(135deg, #1a0a2a, #4a1a4a);
+        }
+
+        .background-static-2 {
+            background: linear-gradient(135deg, #0a2a2a, #1a4a4a);
+        }
+
+        .background-static-3 {
+            background: linear-gradient(135deg, #2a1a0a, #4a3a1a);
+        }
+
+        .snow-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .snowflake {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        .game-container {
+            position: relative;
+            margin: 20px;
+            z-index: 1;
+        }
+
+        canvas {
+            border: 3px solid #ff0066;
+            background: #001122;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 0, 102, 0.5);
+        }
+
+        #minesweeper {
+            display: block;
+        }
+
+        #snake {
+            display: none;
+        }
+
+        .info-panel {
+            display: flex;
+            gap: 30px;
+            margin: 15px 0;
+            background: rgba(0, 34, 68, 0.8);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid #4df8ff;
+        }
+
+        .info-item {
+            font-size: 18px;
+            color: #4df8ff;
+            text-shadow: 0 0 10px #4df8ff;
+        }
+
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #ff0066;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 72px;
+            color: #ff0066;
+            text-shadow: 0 0 20px #ff0066;
+            z-index: 20;
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff0066, #ff6699);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 0, 102, 0.5);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 0, 102, 0.8);
+        }
+
+        .shop {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 20, 40, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #4df8ff;
+            display: none;
+            z-index: 100;
+            backdrop-filter: blur(15px);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .shop h2 {
+            color: #4df8ff;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .skins-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .skin-item {
+            background: rgba(77, 248, 255, 0.1);
+            border: 2px solid #4df8ff;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skin-item:hover {
+            background: rgba(77, 248, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .skin-item.selected {
+            background: rgba(255, 0, 102, 0.3);
+            border-color: #ff0066;
+        }
+
+        .skin-price {
+            color: #ffd700;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .close-shop {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #ff0066;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .skin-preview {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 8px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        /* Скины для змейки */
+        .snake-default { background: linear-gradient(45deg, #00ff00, #4df8ff); }
+        .snake-fire { background: linear-gradient(45deg, #ff0066, #ff9900); }
+        .snake-ice { background: linear-gradient(45deg, #00ccff, #0099ff); }
+        .snake-gold { background: linear-gradient(45deg, #ffd700, #ff9900); }
+        .snake-rainbow { background: linear-gradient(45deg, #ff0066, #ff9900, #00ff00, #00ccff, #9900ff); }
+        .snake-zombie { background: linear-gradient(45deg, #666666, #00ff00); }
+
+        /* Скины для мин */
+        .mine-default { background: #ff0066; border-radius: 50%; }
+        .mine-orange { background: #ff9900; border-radius: 50%; }
+        .mine-blue { background: #00ccff; border-radius: 50%; }
+        .mine-purple { background: #9900ff; border-radius: 50%; }
+        .mine-gold { background: #ffd700; border-radius: 50%; }
+        .mine-crystal { 
+            background: linear-gradient(45deg, #4df8ff, #ffffff);
+            border-radius: 50%;
+        }
+
+        /* Скины для флагов */
+        .flag-default { background: #4df8ff; }
+        .flag-red { background: #ff0066; }
+        .flag-gold { background: #ffd700; }
+        .flag-green { background: #00ff00; }
+        .flag-purple { background: #9900ff; }
+        .flag-santa { 
+            background: linear-gradient(45deg, #ff0000, #ffffff);
+            color: #00ff00;
+        }
+
+        /* Скины для цифр */
+        .numbers-default { 
+            background: linear-gradient(45deg, #4df8ff, #00ff00, #ff0066);
+            color: white;
+        }
+        .numbers-neon { 
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: black;
+        }
+        .numbers-gold { 
+            background: linear-gradient(45deg, #ffd700, #ff9900);
+            color: black;
+        }
+        .numbers-ice { 
+            background: linear-gradient(45deg, #00ccff, #ffffff);
+            color: black;
+        }
+        .numbers-fire { 
+            background: linear-gradient(45deg, #ff0066, #ff9900);
+            color: white;
+        }
+
+        .shop-section {
+            margin-bottom: 25px;
+        }
+
+        .shop-section h3 {
+            color: #4df8ff;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #4df8ff;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body class="background-default">
+    <div class="snow-background" id="snowBackground"></div>
+    
+    <h1 style="margin: 20px; text-shadow: 0 0 20px #ff0066;">🎄 Новогодний Сапёр 🎅</h1>
+    
+    <div class="game-container">
+        <canvas id="minesweeper" width="400" height="400"></canvas>
+        <canvas id="snake" width="400" height="400"></canvas>
+        <div id="message" class="message"></div>
+        <div id="countdown" class="countdown">3</div>
+    </div>
+    
+    <div class="info-panel">
+        <div class="info-item">Монеты: <span id="coins">0</span> 🪙</div>
+        <div class="info-item">Собрано очков: <span id="snake-score">0</span>/15</div>
+        <div class="info-item">Флаги: <span id="flags">10</span> <span id="flag-preview">🚩</span></div>
+    </div>
+    
+    <div class="button-group">
+        <button onclick="resetGame()">Новая игра</button>
+        <button onclick="openShop()">Магазин скинов</button>
+    </div>
+
+    <div class="shop" id="shop">
+        <button class="close-shop" onclick="closeShop()">×</button>
+        <h2>🎁 Магазин скинов</h2>
+        <div class="info-item" style="text-align: center; margin-bottom: 20px;">
+            Ваши монеты: <span id="shop-coins">0</span> 🪙
+        </div>
+        
+        <div class="shop-section">
+            <h3>🎨 Фоны</h3>
+            <div class="skins-grid">
+                <div class="skin-item" onclick="selectSkin('background', 'default')">
+                    <div class="skin-preview" style="background: linear-gradient(135deg, #0a0a2a, #1a1a4a);"></div>
+                    <div>Классический</div>
+                    <div class="skin-price">Бесплатно</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('background', 'active')">
+                    <div class="skin-preview">❄️</div>
+                    <div>Снежный</div>
+                    <div class="skin-price">Бесплатно</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('background', 'static1')">
+                    <div class="skin-preview" style="background: linear-gradient(135deg, #1a0a2a, #4a1a4a);"></div>
+                    <div>Фиолетовый</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('background', 'static2')">
+                    <div class="skin-preview" style="background: linear-gradient(135deg, #0a2a2a, #1a4a4a);"></div>
+                    <div>Бирюзовый</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('background', 'static3')">
+                    <div class="skin-preview" style="background: linear-gradient(135deg, #2a1a0a, #4a3a1a);"></div>
+                    <div>Золотой</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="shop-section">
+            <h3>🔢 Скины для цифр</h3>
+            <div class="skins-grid">
+                <div class="skin-item" onclick="selectSkin('numbers', 'default')">
+                    <div class="skin-preview numbers-default">123</div>
+                    <div>Классический</div>
+                    <div class="skin-price">Бесплатно</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('numbers', 'neon')">
+                    <div class="skin-preview numbers-neon">123</div>
+                    <div>Неоновый</div>
+                    <div class="skin-price">35 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('numbers', 'gold')">
+                    <div class="skin-preview numbers-gold">123</div>
+                    <div>Золотой</div>
+                    <div class="skin-price">45 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('numbers', 'ice')">
+                    <div class="skin-preview numbers-ice">123</div>
+                    <div>Ледяной</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('numbers', 'fire')">
+                    <div class="skin-preview numbers-fire">123</div>
+                    <div>Огненный</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="shop-section">
+            <h3>🐍 Скины для змейки</h3>
+            <div class="skins-grid">
+                <div class="skin-item" onclick="selectSkin('snake', 'default')">
+                    <div class="skin-preview snake-default"></div>
+                    <div>Классический</div>
+                    <div class="skin-price">Бесплатно</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('snake', 'fire')">
+                    <div class="skin-preview snake-fire"></div>
+                    <div>Огненный</div>
+                    <div class="skin-price">50 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('snake', 'ice')">
+                    <div class="skin-preview snake-ice"></div>
+                    <div>Ледяной</div>
+                    <div class="skin-price">50 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('snake', 'gold')">
+                    <div class="skin-preview snake-gold"></div>
+                    <div>Золотой</div>
+                    <div class="skin-price">75 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('snake', 'rainbow')">
+                    <div class="skin-preview snake-rainbow"></div>
+                    <div>Радужный</div>
+                    <div class="skin-price">100 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('snake', 'zombie')">
+                    <div class="skin-preview snake-zombie"></div>
+                    <div>Зомби</div>
+                    <div class="skin-price">80 🪙</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="shop-section">
+            <h3>💣 Скины для мин</h3>
+            <div class="skins-grid">
+                <div class="skin-item" onclick="selectSkin('mine', 'default')">
+                    <div class="skin-preview mine-default"></div>
+                    <div>Классика</div>
+                    <div class="skin-price">Бесплатно</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('mine', 'orange')">
+                    <div class="skin-preview mine-orange"></div>
+                    <div>Оранжевый</div>
+                    <div class="skin-price">30 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('mine', 'blue')">
+                    <div class="skin-preview mine-blue"></div>
+                    <div>Голубой</div>
+                    <div class="skin-price">30 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('mine', 'purple')">
+                    <div class="skin-preview mine-purple"></div>
+                    <div>Фиолетовый</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('mine', 'gold')">
+                    <div class="skin-preview mine-gold"></div>
+                    <div>Золотой</div>
+                    <div class="skin-price">60 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('mine', 'crystal')">
+                    <div class="skin-preview mine-crystal"></div>
+                    <div>Кристальный</div>
+                    <div class="skin-price">80 🪙</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="shop-section">
+            <h3>🚩 Скины для флагов</h3>
+            <div class="skins-grid">
+                <div class="skin-item" onclick="selectSkin('flag', 'default')">
+                    <div class="skin-preview flag-default">🚩</div>
+                    <div>Классический</div>
+                    <div class="skin-price">Бесплатно</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('flag', 'red')">
+                    <div class="skin-preview flag-red">🚩</div>
+                    <div>Красный</div>
+                    <div class="skin-price">25 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('flag', 'gold')">
+                    <div class="skin-preview flag-gold">🚩</div>
+                    <div>Золотой</div>
+                    <div class="skin-price">40 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('flag', 'green')">
+                    <div class="skin-preview flag-green">🚩</div>
+                    <div>Зелёный</div>
+                    <div class="skin-price">25 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('flag', 'purple')">
+                    <div class="skin-preview flag-purple">🚩</div>
+                    <div>Фиолетовый</div>
+                    <div class="skin-price">30 🪙</div>
+                </div>
+                <div class="skin-item" onclick="selectSkin('flag', 'santa')">
+                    <div class="skin-preview flag-santa">🎅</div>
+                    <div>Санта</div>
+                    <div class="skin-price">50 🪙</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация игры
+        const config = {
+            size: 10,
+            mines: 15,
+            cellSize: 40,
+            snakeSpeed: 400, // Начальная скорость змейки
+            minSnakeSpeed: 150, // Минимальная скорость
+            speedIncrease: 15, // Ускорение за каждое очко
+            requiredSnakeScore: 15 // Нужно собрать 15 очков
+        };
+
+        // Элементы игры
+        const elements = {
+            minesweeper: document.getElementById('minesweeper'),
+            snake: document.getElementById('snake'),
+            message: document.getElementById('message'),
+            countdown: document.getElementById('countdown'),
+            snakeScore: document.getElementById('snake-score'),
+            flags: document.getElementById('flags'),
+            coins: document.getElementById('coins'),
+            shop: document.getElementById('shop'),
+            shopCoins: document.getElementById('shop-coins'),
+            snowBackground: document.getElementById('snowBackground'),
+            flagPreview: document.getElementById('flag-preview'),
+            body: document.body
+        };
+
+        // Контексты рисования
+        const ctx = {
+            minesweeper: elements.minesweeper.getContext('2d'),
+            snake: elements.snake.getContext('2d')
+        };
+
+        // Скины и монеты
+        let gameState = {
+            coins: parseInt(localStorage.getItem('newYearCoins')) || 0,
+            skins: JSON.parse(localStorage.getItem('newYearSkins')) || {
+                background: 'default',
+                numbers: 'default',
+                snake: 'default',
+                mine: 'default',
+                flag: 'default'
+            },
+            ownedSkins: JSON.parse(localStorage.getItem('ownedSkins')) || [
+                'background_default', 'background_active', 'numbers_default', 
+                'snake_default', 'mine_default', 'flag_default'
+            ]
+        };
+
+        // Состояние игр
+        let minesweeper = {
+            grid: [],
+            revealed: [],
+            flagged: [],
+            gameOver: false,
+            flags: config.mines,
+            clickedBomb: null // Координаты нажатой бомбы
+        };
+
+        let snake = {
+            grid: [],
+            body: [],
+            direction: 'right',
+            food: null,
+            score: 0,
+            gameOver: false,
+            currentSpeed: config.snakeSpeed
+        };
+
+        // Сохранённое состояние сапёра
+        let savedMinesweeperState = null;
+
+        // Таймер змейки
+        let snakeTimer = null;
+        // Таймер обратного отсчёта
+        let countdownTimer = null;
+
+        // Создание снежного фона
+        function createSnow() {
+            const snowContainer = elements.snowBackground;
+            snowContainer.innerHTML = '';
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                
+                const size = Math.random() * 5 + 2;
+                const startX = Math.random() * 100;
+                const duration = Math.random() * 10 + 5;
+                const delay = Math.random() * 5;
+                
+                snowflake.style.width = `${size}px`;
+                snowflake.style.height = `${size}px`;
+                snowflake.style.left = `${startX}vw`;
+                snowflake.style.top = '-10px';
+                snowflake.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+                
+                snowContainer.appendChild(snowflake);
+            }
+            
+            // Добавляем CSS анимацию
+            if (!document.querySelector('#snow-animation')) {
+                const style = document.createElement('style');
+                style.id = 'snow-animation';
+                style.textContent = `
+                    @keyframes fall {
+                        0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+                        100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Применение фона
+        function applyBackground() {
+            const background = gameState.skins.background;
+            
+            // Убираем все классы фона
+            elements.body.className = '';
+            
+            if (background === 'active') {
+                elements.body.classList.add('background-default');
+                createSnow();
+                elements.snowBackground.style.display = 'block';
+            } else {
+                elements.body.classList.add(`background-${background}`);
+                elements.snowBackground.style.display = 'none';
+            }
+        }
+
+        // Инициализация сапёра
+        function initMinesweeper() {
+            elements.minesweeper.style.display = 'block';
+            elements.snake.style.display = 'none';
+            elements.message.style.display = 'none';
+            elements.countdown.style.display = 'none';
+
+            // Сбрасываем нажатую бомбу
+            minesweeper.clickedBomb = null;
+
+            // Если есть сохранённое состояние, восстанавливаем его
+            if (savedMinesweeperState) {
+                minesweeper.grid = savedMinesweeperState.grid;
+                minesweeper.revealed = savedMinesweeperState.revealed;
+                minesweeper.flagged = savedMinesweeperState.flagged;
+                minesweeper.flags = savedMinesweeperState.flags;
+                savedMinesweeperState = null;
+            } else {
+                // Создание новой игры
+                minesweeper.grid = Array(config.size).fill().map(() => Array(config.size).fill(0));
+                minesweeper.revealed = Array(config.size).fill().map(() => Array(config.size).fill(false));
+                minesweeper.flagged = Array(config.size).fill().map(() => Array(config.size).fill(false));
+                minesweeper.gameOver = false;
+                minesweeper.flags = config.mines;
+
+                // Размещение мин
+                let minesPlaced = 0;
+                while (minesPlaced < config.mines) {
+                    const x = Math.floor(Math.random() * config.size);
+                    const y = Math.floor(Math.random() * config.size);
+                    if (minesweeper.grid[y][x] !== -1) {
+                        minesweeper.grid[y][x] = -1;
+                        minesPlaced++;
+                    }
+                }
+
+                // Расчет чисел
+                for (let y = 0; y < config.size; y++) {
+                    for (let x = 0; x < config.size; x++) {
+                        if (minesweeper.grid[y][x] === -1) continue;
+                        let count = 0;
+                        for (let dy = -1; dy <= 1; dy++) {
+                            for (let dx = -1; dx <= 1; dx++) {
+                                const ny = y + dy, nx = x + dx;
+                                if (ny >= 0 && ny < config.size && nx >= 0 && nx < config.size) {
+                                    if (minesweeper.grid[ny][nx] === -1) count++;
+                                }
+                            }
+                        }
+                        minesweeper.grid[y][x] = count;
+                    }
+                }
+            }
+
+            elements.flags.textContent = minesweeper.flags;
+            drawMinesweeper();
+        }
+
+        // Обратный отсчёт перед переходом в змейку
+        function startCountdown(x, y) {
+            // Сохраняем координаты нажатой бомбы
+            minesweeper.clickedBomb = {x, y};
+            
+            let count = 3;
+            elements.countdown.textContent = count;
+            elements.countdown.style.display = 'block';
+            
+            // Показываем бомбу
+            drawMinesweeper();
+            
+            countdownTimer = setInterval(() => {
+                count--;
+                elements.countdown.textContent = count;
+                
+                if (count <= 0) {
+                    clearInterval(countdownTimer);
+                    elements.countdown.style.display = 'none';
+                    initSnake();
+                }
+            }, 1000);
+        }
+
+        // Отрисовка сапёра
+        function drawMinesweeper() {
+            ctx.minesweeper.clearRect(0, 0, elements.minesweeper.width, elements.minesweeper.height);
+            
+            for (let y = 0; y < config.size; y++) {
+                for (let x = 0; x < config.size; x++) {
+                    const cellX = x * config.cellSize;
+                    const cellY = y * config.cellSize;
+
+                    // Рисование ячейки
+                    ctx.minesweeper.fillStyle = minesweeper.revealed[y][x] ? '#1a3b5d' : '#2a4b7c';
+                    ctx.minesweeper.fillRect(cellX, cellY, config.cellSize, config.cellSize);
+                    ctx.minesweeper.strokeStyle = '#4df8ff';
+                    ctx.minesweeper.strokeRect(cellX, cellY, config.cellSize, config.cellSize);
+
+                    // Если это нажатая бомба, показываем её
+                    const isClickedBomb = minesweeper.clickedBomb && 
+                                         minesweeper.clickedBomb.x === x && 
+                                         minesweeper.clickedBomb.y === y;
+                    
+                    if (minesweeper.revealed[y][x] || isClickedBomb) {
+                        if (minesweeper.grid[y][x] === -1) {
+                            // Бомба с выбранным скином
+                            drawMine(cellX, cellY);
+                        } else if (minesweeper.grid[y][x] > 0) {
+                            // Цифра с выбранным скином
+                            drawNumber(cellX, cellY, minesweeper.grid[y][x]);
+                        }
+                    } else if (minesweeper.flagged[y][x]) {
+                        // Флаг с выбранным скином
+                        drawFlag(cellX, cellY);
+                    }
+                }
+            }
+        }
+
+        // Рисование мины с выбранным скином
+        function drawMine(x, y) {
+            const centerX = x + config.cellSize/2;
+            const centerY = y + config.cellSize/2;
+            const radius = config.cellSize/3;
+
+            ctx.minesweeper.fillStyle = getMineColor();
+            ctx.minesweeper.beginPath();
+            ctx.minesweeper.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.minesweeper.fill();
+            
+            // Добавляем блик для объема
+            ctx.minesweeper.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.minesweeper.beginPath();
+            ctx.minesweeper.arc(centerX - radius/3, centerY - radius/3, radius/3, 0, Math.PI * 2);
+            ctx.minesweeper.fill();
+            
+            // Добавляем анимацию "пульсации" для нажатой бомбы
+            if (minesweeper.clickedBomb) {
+                ctx.minesweeper.strokeStyle = '#ffffff';
+                ctx.minesweeper.lineWidth = 3;
+                ctx.minesweeper.beginPath();
+                ctx.minesweeper.arc(centerX, centerY, radius + 5, 0, Math.PI * 2);
+                ctx.minesweeper.stroke();
+            }
+        }
+
+        function getMineColor() {
+            switch(gameState.skins.mine) {
+                case 'orange': return '#ff9900';
+                case 'blue': return '#00ccff';
+                case 'purple': return '#9900ff';
+                case 'gold': return '#ffd700';
+                case 'crystal': return '#4df8ff';
+                default: return '#ff0066';
+            }
+        }
+
+        // Рисование цифры с выбранным скином
+        function drawNumber(x, y, number) {
+            const colors = getNumberColors();
+            ctx.minesweeper.fillStyle = colors[number - 1] || colors[0];
+            ctx.minesweeper.font = 'bold 20px Arial';
+            ctx.minesweeper.fillText(number, x + 15, y + 25);
+        }
+
+        function getNumberColors() {
+            switch(gameState.skins.numbers) {
+                case 'neon':
+                    return ['#ff00ff', '#00ffff', '#ffff00', '#ff0080', '#00ff80', '#ff8000', '#0080ff', '#8000ff'];
+                case 'gold':
+                    return ['#ffd700', '#ffaa00', '#ff9900', '#ff8800', '#ff7700', '#ff6600', '#ff5500', '#ff4400'];
+                case 'ice':
+                    return ['#00ccff', '#00aaff', '#0088ff', '#0066ff', '#0044ff', '#0022ff', '#0000ff', '#2200ff'];
+                case 'fire':
+                    return ['#ff0066', '#ff3300', '#ff6600', '#ff9900', '#ffcc00', '#ffff00', '#ffcc00', '#ff9900'];
+                default: // Классический
+                    return ['#4df8ff', '#00ff00', '#ff0066', '#0000ff', '#ff8000', '#00ffff', '#000000', '#808080'];
+            }
+        }
+
+        // Рисование флага с выбранным скином
+        function drawFlag(x, y) {
+            ctx.minesweeper.font = '20px Arial';
+            ctx.minesweeper.fillStyle = getFlagColor();
+            elements.flagPreview.textContent = getFlagSymbol();
+            ctx.minesweeper.fillText(getFlagSymbol(), x + 10, y + 25);
+        }
+
+        function getFlagColor() {
+            switch(gameState.skins.flag) {
+                case 'red': return '#ff0066';
+                case 'gold': return '#ffd700';
+                case 'green': return '#00ff00';
+                case 'purple': return '#9900ff';
+                case 'santa': return '#ff0000';
+                default: return '#4df8ff';
+            }
+        }
+
+        function getFlagSymbol() {
+            return gameState.skins.flag === 'santa' ? '🎅' : '🚩';
+        }
+
+        // Инициализация змейки
+        function initSnake() {
+            // Сохраняем состояние сапёра
+            savedMinesweeperState = {
+                grid: JSON.parse(JSON.stringify(minesweeper.grid)),
+                revealed: JSON.parse(JSON.stringify(minesweeper.revealed)),
+                flagged: JSON.parse(JSON.stringify(minesweeper.flagged)),
+                flags: minesweeper.flags
+            };
+
+            elements.minesweeper.style.display = 'none';
+            elements.snake.style.display = 'block';
+            elements.message.style.display = 'none';
+
+            snake.grid = Array(config.size).fill().map(() => Array(config.size).fill(0));
+            snake.body = [{x: 5, y: 5}];
+            snake.direction = 'right';
+            snake.score = 0;
+            snake.gameOver = false;
+            snake.currentSpeed = config.snakeSpeed;
+            elements.snakeScore.textContent = snake.score;
+
+            // Запускаем змейку с начальной скоростью
+            if (snakeTimer) clearInterval(snakeTimer);
+            snakeTimer = setInterval(moveSnake, snake.currentSpeed);
+
+            placeFood();
+            drawSnake();
+        }
+
+        // Размещение еды для змейки
+        function placeFood() {
+            let placed = false;
+            while (!placed) {
+                const x = Math.floor(Math.random() * config.size);
+                const y = Math.floor(Math.random() * config.size);
+                if (!snake.body.some(segment => segment.x === x && segment.y === y)) {
+                    snake.food = {x, y};
+                    placed = true;
+                }
+            }
+        }
+
+        // Отрисовка змейки
+        function drawSnake() {
+            ctx.snake.clearRect(0, 0, elements.snake.width, elements.snake.height);
+            
+            // Рисование сетки
+            for (let y = 0; y < config.size; y++) {
+                for (let x = 0; x < config.size; x++) {
+                    ctx.snake.fillStyle = '#1a3b5d';
+                    ctx.snake.fillRect(x * config.cellSize, y * config.cellSize, config.cellSize, config.cellSize);
+                    ctx.snake.strokeStyle = '#4df8ff';
+                    ctx.snake.strokeRect(x * config.cellSize, y * config.cellSize, config.cellSize, config.cellSize);
+                }
+            }
+
+            // Рисование еды (монетка)
+            ctx.snake.fillStyle = '#ffd700';
+            ctx.snake.beginPath();
+            ctx.snake.arc(
+                snake.food.x * config.cellSize + config.cellSize/2,
+                snake.food.y * config.cellSize + config.cellSize/2,
+                config.cellSize/3, 0, Math.PI * 2
+            );
+            ctx.snake.fill();
+            ctx.snake.strokeStyle = '#ff9900';
+            ctx.snake.stroke();
+
+            // Рисование змейки с выбранным скином
+            drawSnakeBody();
+        }
+
+        function drawSnakeBody() {
+            const colors = getSnakeColors();
+            
+            snake.body.forEach((segment, index) => {
+                const isHead = index === 0;
+                ctx.snake.fillStyle = isHead ? colors.head : colors.body;
+                
+                // Скругленные углы для змейки
+                const segmentSize = config.cellSize - 4;
+                ctx.snake.fillRect(
+                    segment.x * config.cellSize + 2,
+                    segment.y * config.cellSize + 2,
+                    segmentSize,
+                    segmentSize
+                );
+                
+                // Глаза для головы
+                if (isHead) {
+                    ctx.snake.fillStyle = 'white';
+                    const eyeSize = 4;
+                    const offset = 8;
+                    
+                    // Глаза в зависимости от направления
+                    if (snake.direction === 'right') {
+                        ctx.snake.fillRect(segment.x * config.cellSize + segmentSize - offset, segment.y * config.cellSize + offset, eyeSize, eyeSize);
+                        ctx.snake.fillRect(segment.x * config.cellSize + segmentSize - offset, segment.y * config.cellSize + segmentSize - offset - eyeSize, eyeSize, eyeSize);
+                    } else if (snake.direction === 'left') {
+                        ctx.snake.fillRect(segment.x * config.cellSize + offset, segment.y * config.cellSize + offset, eyeSize, eyeSize);
+                        ctx.snake.fillRect(segment.x * config.cellSize + offset, segment.y * config.cellSize + segmentSize - offset - eyeSize, eyeSize, eyeSize);
+                    } else if (snake.direction === 'up') {
+                        ctx.snake.fillRect(segment.x * config.cellSize + offset, segment.y * config.cellSize + offset, eyeSize, eyeSize);
+                        ctx.snake.fillRect(segment.x * config.cellSize + segmentSize - offset - eyeSize, segment.y * config.cellSize + offset, eyeSize, eyeSize);
+                    } else if (snake.direction === 'down') {
+                        ctx.snake.fillRect(segment.x * config.cellSize + offset, segment.y * config.cellSize + segmentSize - offset - eyeSize, eyeSize, eyeSize);
+                        ctx.snake.fillRect(segment.x * config.cellSize + segmentSize - offset - eyeSize, segment.y * config.cellSize + segmentSize - offset - eyeSize, eyeSize, eyeSize);
+                    }
+                }
+            });
+        }
+
+        function getSnakeColors() {
+            switch(gameState.skins.snake) {
+                case 'fire':
+                    return { head: '#ff9900', body: '#ff0066' };
+                case 'ice':
+                    return { head: '#00ccff', body: '#0099ff' };
+                case 'gold':
+                    return { head: '#ffd700', body: '#ff9900' };
+                case 'rainbow':
+                    return { head: '#ff0066', body: '#00ccff' };
+                case 'zombie':
+                    return { head: '#00ff00', body: '#666666' };
+                default:
+                    return { head: '#00ff00', body: '#4df8ff' };
+            }
+        }
+
+        // Движение змейки
+        function moveSnake() {
+            if (snake.gameOver) {
+                clearInterval(snakeTimer);
+                return;
+            }
+
+            const head = {...snake.body[0]};
+            switch(snake.direction) {
+                case 'up': head.y--; break;
+                case 'down': head.y++; break;
+                case 'left': head.x--; break;
+                case 'right': head.x++; break;
+            }
+
+            // Проверка столкновений
+            if (head.x < 0 || head.x >= config.size || head.y < 0 || head.y >= config.size ||
+                snake.body.some(segment => segment.x === head.x && segment.y === head.y)) {
+                snake.gameOver = true;
+                showMessage('Игра окончена! Вы не собрали 15 очков!', false);
+                clearInterval(snakeTimer);
+                return;
+            }
+
+            snake.body.unshift(head);
+
+            // Проверка еды
+            if (head.x === snake.food.x && head.y === snake.food.y) {
+                snake.score += 1;
+                elements.snakeScore.textContent = snake.score;
+                
+                // Добавляем монету
+                addCoins(1);
+                
+                // Ускоряем змейку
+                if (snake.currentSpeed > config.minSnakeSpeed) {
+                    snake.currentSpeed -= config.speedIncrease;
+                    clearInterval(snakeTimer);
+                    snakeTimer = setInterval(moveSnake, snake.currentSpeed);
+                }
+                
+                if (snake.score >= config.requiredSnakeScore) {
+                    showMessage('Успех! Вы вернулись в сапёр!', true);
+                    clearInterval(snakeTimer);
+                    return;
+                }
+                placeFood();
+            } else {
+                snake.body.pop();
+            }
+
+            drawSnake();
+        }
+
+        // Добавление монет
+        function addCoins(amount) {
+            gameState.coins += amount;
+            elements.coins.textContent = gameState.coins;
+            elements.shopCoins.textContent = gameState.coins;
+            localStorage.setItem('newYearCoins', gameState.coins.toString());
+        }
+
+        // Показать сообщение
+        function showMessage(text, success) {
+            elements.message.style.display = 'block';
+            elements.message.innerHTML = `
+                <div style="margin-bottom: 20px; font-size: 18px;">${text}</div>
+                <button onclick="${success ? 'continueMinesweeper()' : 'resetGame()'}">${success ? 'Продолжить' : 'Новая игра'}</button>
+            `;
+        }
+
+        // Магазин скинов
+        function openShop() {
+            elements.shop.style.display = 'block';
+            elements.shopCoins.textContent = gameState.coins;
+        }
+
+        function closeShop() {
+            elements.shop.style.display = 'none';
+        }
+
+        function selectSkin(type, skin) {
+            const skinKey = `${type}_${skin}`;
+            
+            // Проверяем, куплен ли скин
+            if (!gameState.ownedSkins.includes(skinKey)) {
+                const price = getSkinPrice(type, skin);
+                if (gameState.coins >= price) {
+                    // Покупаем скин
+                    gameState.coins -= price;
+                    gameState.ownedSkins.push(skinKey);
+                    localStorage.setItem('newYearCoins', gameState.coins.toString());
+                    localStorage.setItem('ownedSkins', JSON.stringify(gameState.ownedSkins));
+                } else {
+                    alert('Недостаточно монет!');
+                    return;
+                }
+            }
+            
+            // Применяем скин
+            gameState.skins[type] = skin;
+            localStorage.setItem('newYearSkins', JSON.stringify(gameState.skins));
+            
+            // Обновляем отображение
+            elements.coins.textContent = gameState.coins;
+            elements.shopCoins.textContent = gameState.coins;
+            
+            // Применяем изменения
+            if (type === 'background') {
+                applyBackground();
+            } else if (type === 'numbers' && elements.minesweeper.style.display === 'block') {
+                drawMinesweeper();
+            } else if (type === 'snake' && elements.snake.style.display === 'block') {
+                drawSnake();
+            } else if (type === 'mine' && elements.minesweeper.style.display === 'block') {
+                drawMinesweeper();
+            } else if (type === 'flag') {
+                drawMinesweeper();
+            }
+        }
+
+        function getSkinPrice(type, skin) {
+            if (skin === 'default') return 0;
+            if (type === 'background' && skin === 'active') return 0; // Бесплатный активный фон
+            
+            const prices = {
+                background: {
+                    static1: 40, static2: 40, static3: 40
+                },
+                numbers: {
+                    neon: 35, gold: 45, ice: 40, fire: 40
+                },
+                snake: {
+                    fire: 50, ice: 50, gold: 75, rainbow: 100, zombie: 80
+                },
+                mine: {
+                    orange: 30, blue: 30, purple: 40, gold: 60, crystal: 80
+                },
+                flag: {
+                    red: 25, gold: 40, green: 25, purple: 30, santa: 50
+                }
+            };
+            
+            return prices[type]?.[skin] || 0;
+        }
+
+        // Продолжить сапёр после успеха в змейке
+        function continueMinesweeper() {
+            initMinesweeper();
+        }
+
+        // Обработчики событий
+        elements.minesweeper.addEventListener('click', (e) => {
+            if (minesweeper.gameOver) return;
+
+            const rect = elements.minesweeper.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) / config.cellSize);
+            const y = Math.floor((e.clientY - rect.top) / config.cellSize);
+
+            if (x >= 0 && x < config.size && y >= 0 && y < config.size) {
+                if (minesweeper.flagged[y][x]) return;
+
+                if (minesweeper.grid[y][x] === -1) {
+                    // Активация мины - запуск обратного отсчёта
+                    startCountdown(x, y);
+                } else {
+                    revealCell(x, y);
+                    checkWin();
+                }
+            }
+        });
+
+        elements.minesweeper.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (minesweeper.gameOver) return;
+
+            const rect = elements.minesweeper.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) / config.cellSize);
+            const y = Math.floor((e.clientY - rect.top) / config.cellSize);
+
+            if (x >= 0 && x < config.size && y >= 0 && y < config.size && !minesweeper.revealed[y][x]) {
+                if (minesweeper.flagged[y][x]) {
+                    minesweeper.flagged[y][x] = false;
+                    minesweeper.flags++;
+                } else if (minesweeper.flags > 0) {
+                    minesweeper.flagged[y][x] = true;
+                    minesweeper.flags--;
+                }
+                elements.flags.textContent = minesweeper.flags;
+                drawMinesweeper();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (elements.snake.style.display !== 'block') return;
+
+            switch(e.key) {
+                case 'ArrowUp': if (snake.direction !== 'down') snake.direction = 'up'; break;
+                case 'ArrowDown': if (snake.direction !== 'up') snake.direction = 'down'; break;
+                case 'ArrowLeft': if (snake.direction !== 'right') snake.direction = 'left'; break;
+                case 'ArrowRight': if (snake.direction !== 'left') snake.direction = 'right'; break;
+            }
+        });
+
+        // Вспомогательные функции
+        function revealCell(x, y) {
+            if (minesweeper.revealed[y][x] || minesweeper.flagged[y][x]) return;
+            
+            minesweeper.revealed[y][x] = true;
+            
+            if (minesweeper.grid[y][x] === 0) {
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const ny = y + dy, nx = x + dx;
+                        if (ny >= 0 && ny < config.size && nx >= 0 && nx < config.size) {
+                            revealCell(nx, ny);
+                        }
+                    }
+                }
+            }
+            drawMinesweeper();
+        }
+
+        function checkWin() {
+            let unrevealedSafe = 0;
+            for (let y = 0; y < config.size; y++) {
+                for (let x = 0; x < config.size; x++) {
+                    if (!minesweeper.revealed[y][x] && minesweeper.grid[y][x] !== -1) {
+                        unrevealedSafe++;
+                    }
+                }
+            }
+            if (unrevealedSafe === 0) {
+                // Награда за победу
+                addCoins(10);
+                showMessage('Поздравляем! Вы выиграли! +10 монет!', true);
+                minesweeper.gameOver = true;
+            }
+        }
+
+        function resetGame() {
+            savedMinesweeperState = null;
+            if (snakeTimer) clearInterval(snakeTimer);
+            if (countdownTimer) clearInterval(countdownTimer);
+            initMinesweeper();
+        }
+
+        // Запуск игры
+        function initGame() {
+            applyBackground();
+            initMinesweeper();
+            elements.coins.textContent = gameState.coins;
+            elements.shopCoins.textContent = gameState.coins;
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
